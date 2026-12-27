@@ -17,7 +17,7 @@ Current version: **UNOFFICIAL-v3** (2026-12-25), tested on one SM-M127F. Downloa
 | microSD card, ADB, copying files from the phone over USB (MTP) | yes |
 | Mounting `/data` (read and write), `system`, `vendor`, `product`, `odm` (read-only) | yes |
 | Fastboot (fastbootd), including flashing | yes |
-| Backup and restore | Boot tested; Data not tested |
+| Backup and restore | yes |
 
 **Not tested:** decryption with a password or a pattern, copying files to the phone over MTP, USB OTG, installation with Odin, other models (SM-M127G, SM-M127N).
 
