@@ -1,0 +1,56 @@
+# FMP refuses to work with /data and panics until its FIPS self-test has run.
+# Stock DXJ1 starts the test at the same stage.
+on early-fs
+    write /sys/devices/platform/fmp/fmp-fips/fmp_fips_run 1
+
+# TEEGRIS, keymaster and gatekeeper from stock DXJ1, needed to open /data.
+# EFS holds the TEE data. It is mounted read-only and without journal replay.
+on fs
+    mkdir /mnt/vendor 0755 root system
+    mkdir /mnt/vendor/efs 0771 system radio
+    wait /dev/block/by-name/efs
+    mount ext4 /dev/block/by-name/efs /mnt/vendor/efs ro noload nosuid nodev noatime
+    # the PIN check needs writable TEE storage: a copy in RAM, EFS is not changed
+    exec u:r:recovery:s0 root root -- /system/bin/sh /system/bin/tee_ram_copy.sh
+    mkdir /dev/socket/iwt 0770 system system
+    mkdir /dev/socket/iwt/ca 0770 system system
+    start tz_service
+
+on property:vendor.tzdaemon=Ready
+    setprop vendor.TEEGRIS.loaded true
+    write /proc/iccc_ready 1
+    start tzts_service
+
+on property:vendor.tzts_daemon=Ready
+    start vendor.keymaster-4-0
+    start vendor.gatekeeper-1-0
+
+service tz_service /vendor/bin/tzdaemon
+    user system
+    group system readproc
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    seclabel u:r:recovery:s0
+
+service tzts_service /vendor/bin/tzts_daemon
+    user system
+    group system
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    seclabel u:r:recovery:s0
+
+service vendor.keymaster-4-0 /vendor/bin/hw/android.hardware.keymaster@4.0-service
+    interface android.hardware.keymaster@4.0::IKeymasterDevice default
+    user system
+    group system drmrpc
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    user system
+    group system
+    disabled
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    seclabel u:r:recovery:s0

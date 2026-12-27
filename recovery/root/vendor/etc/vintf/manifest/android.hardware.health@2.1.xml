@@ -1,0 +1,4 @@
+<!-- Recovery does not start the health HAL. While it is declared, fastbootd waits
+     for it forever and never opens USB, so this replaces the stock fragment. -->
+<manifest version="1.0" type="device">
+</manifest>

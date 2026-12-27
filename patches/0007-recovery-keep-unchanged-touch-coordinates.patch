@@ -1,0 +1,117 @@
+diff --git a/minuitwrp/events.cpp b/minuitwrp/events.cpp
+index e497df6..903c77c 100644
+--- a/minuitwrp/events.cpp
++++ b/minuitwrp/events.cpp
+@@ -108,6 +108,8 @@ struct position {
+     struct input_absinfo xi, yi;
+ };
+ 
++#define MAX_MT_SLOTS 16
++
+ struct ev {
+     struct pollfd *fd;
+ 
+@@ -120,6 +122,10 @@ struct ev {
+ 
+     struct position p, mt_p;
+     int down;
++
++    // Last position the kernel reported for each multitouch slot
++    int slot;
++    int slot_x[MAX_MT_SLOTS], slot_y[MAX_MT_SLOTS];
+ };
+ 
+ static struct pollfd ev_fds[MAX_DEVICES];
+@@ -369,6 +375,35 @@ int ev_has_mouse(void)
+ 	return has_mouse;
+ }
+ 
++// The kernel only sends the coordinates that changed since the last touch in the
++// same slot, so start from the ones it already has.
++static void mt_slots_init(struct ev *e)
++{
++	struct {
++		__u32 code;
++		__s32 values[MAX_MT_SLOTS];
++	} request;
++	struct input_absinfo slot;
++
++	e->slot = 0;
++	memset(e->slot_x, 0, sizeof(e->slot_x));
++	memset(e->slot_y, 0, sizeof(e->slot_y));
++
++	memset(&slot, 0, sizeof(slot));
++	if (ioctl(e->fd->fd, EVIOCGABS(ABS_MT_SLOT), &slot) >= 0 && slot.value >= 0)
++		e->slot = slot.value;
++
++	memset(&request, 0, sizeof(request));
++	request.code = ABS_MT_POSITION_X;
++	if (ioctl(e->fd->fd, EVIOCGMTSLOTS(sizeof(request)), &request) >= 0)
++		memcpy(e->slot_x, request.values, sizeof(e->slot_x));
++
++	memset(&request, 0, sizeof(request));
++	request.code = ABS_MT_POSITION_Y;
++	if (ioctl(e->fd->fd, EVIOCGMTSLOTS(sizeof(request)), &request) >= 0)
++		memcpy(e->slot_y, request.values, sizeof(e->slot_y));
++}
++
+ int ev_init(void)
+ {
+     DIR *dir;
+@@ -393,6 +428,7 @@ int ev_init(void)
+ 
+             /* Load virtualkeys if there are any */
+             vk_init(&evs[ev_count]);
++            mt_slots_init(&evs[ev_count]);
+ 
+             if (!evs[ev_count].ignored)
+                 check_mouse(fd, evs[ev_count].deviceName);
+@@ -582,6 +618,8 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+ 		case ABS_MT_POSITION_X: //35
+             e->mt_p.synced |= 0x01;
+             e->mt_p.x = ev->value;
++            if (e->slot < MAX_MT_SLOTS)
++                e->slot_x[e->slot] = ev->value;
+ #ifdef _EVENT_LOGGING
+             printf("EV: %s => EV_ABS  ABS_MT_POSITION_X  %d\n", e->deviceName, ev->value);
+ #endif
+@@ -590,6 +628,8 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+         case ABS_MT_POSITION_Y: //36
+             e->mt_p.synced |= 0x02;
+             e->mt_p.y = ev->value;
++            if (e->slot < MAX_MT_SLOTS)
++                e->slot_y[e->slot] = ev->value;
+ #ifdef _EVENT_LOGGING
+             printf("EV: %s => EV_ABS  ABS_MT_POSITION_Y  %d\n", e->deviceName, ev->value);
+ #endif
+@@ -629,6 +669,11 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+                 if (use_tracking_id_negative_as_touch_release)
+                     printf("using ABS_MT_TRACKING_ID value -1 to indicate touch releases\n");
+ #endif
++            } else if (e->slot < MAX_MT_SLOTS) {
++                // A new touch: a coordinate equal to the previous touch is not sent again
++                e->mt_p.x = e->slot_x[e->slot];
++                e->mt_p.y = e->slot_y[e->slot];
++                e->mt_p.synced |= 0x03;
+             }
+ #ifdef _EVENT_LOGGING
+             printf("EV: %s => EV_ABS ABS_MT_TRACKING_ID %d\n", e->deviceName, ev->value);
+@@ -656,11 +701,15 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+             printf("EV: %s => EV_ABS ABS_MT_DISTANCE %d\n", e->deviceName, ev->value);
+ 			return 1;
+             break;
+-        case ABS_MT_SLOT:
++#endif
++
++        case ABS_MT_SLOT: //2f
++#ifdef _EVENT_LOGGING
+             printf("EV: %s => ABS_MT_SLOT %d\n", e->deviceName, ev->value);
+-			return 1;
+-			break;
+ #endif
++            if (ev->value >= 0)
++                e->slot = ev->value;
++            return 1;
+ 
+         default:
+             // This is an unhandled message, just skip it

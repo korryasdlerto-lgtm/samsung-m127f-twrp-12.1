@@ -1,0 +1,12 @@
+import /init.recovery.display.rc
+import /init.recovery.crypto.rc
+
+on init
+    write /proc/sys/kernel/hung_task_timeout_secs 0
+
+on late-init
+    setprop sys.usb.configfs 1
+
+on fs
+    wait /dev/block/platform/${ro.boot.boot_devices}
+    symlink /dev/block/platform/${ro.boot.boot_devices} /dev/block/bootdevice

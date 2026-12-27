@@ -1,0 +1,5 @@
+# see tools/get-prebuilts.py
+/prebuilt/
+/recovery/root/vendor/bin/
+/recovery/root/vendor/lib64/
+/recovery/root/vendor/tee/

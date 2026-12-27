@@ -1,0 +1,22 @@
+diff --git a/cmd/soong_build/main.go b/cmd/soong_build/main.go
+index 044689e..e952219 100644
+--- a/cmd/soong_build/main.go
++++ b/cmd/soong_build/main.go
+@@ -20,6 +20,7 @@ import (
+ 	"io/ioutil"
+ 	"os"
+ 	"path/filepath"
++	"runtime/debug"
+ 	"strings"
+ 	"time"
+ 
+@@ -250,6 +251,9 @@ func parseAvailableEnv() map[string]string {
+ }
+ 
+ func main() {
++	// M12 port: collect garbage more often so the step fits into 16 GB of RAM
++	debug.SetGCPercent(25)
++
+ 	flag.Parse()
+ 
+ 	shared.ReexecWithDelveMaybe(delveListen, delvePath)

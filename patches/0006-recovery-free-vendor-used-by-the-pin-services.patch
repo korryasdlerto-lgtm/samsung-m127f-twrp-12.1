@@ -1,0 +1,28 @@
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index 2766b4c..e646d7e 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -2392,7 +2392,22 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
+ 
+ 	TWPartition *Partition = Find_Partition_By_Path ("/vendor");
+ 
+-	if (Partition != NULL) UnMount_By_Path("/vendor", false);
++	if (Partition != NULL && !UnMount_By_Path("/vendor", false)) {
++		// The PIN services may have started while the real vendor was mounted and use its
++		// libraries. Restart them on the ramdisk copy, or flashing a ZIP that resizes
++		// dynamic partitions fails with "DM_DEV_REMOVE failed for [vendor]".
++		for (const std::string service : { "vendor.gatekeeper-1-0", "vendor.keymaster-4-0" }) {
++			if (android::base::GetProperty("init.svc." + service, "") != "running")
++				continue;
++			LOGINFO("Restarting %s to free /vendor\n", service.c_str());
++			android::base::SetProperty("ctl.stop", service);
++			android::base::WaitForProperty("init.svc." + service, "stopped", std::chrono::seconds(3));
++			bool unmounted = UnMount_By_Path("/vendor", false);
++			android::base::SetProperty("ctl.start", service);
++			if (unmounted)
++				break;
++		}
++	}
+ 	UnMount_By_Path (Get_Android_Root_Path(), true);
+ 	Partition = Find_Partition_By_Path ("/product");
+ 	if (Partition != NULL) UnMount_By_Path("/product", false);
