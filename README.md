@@ -27,7 +27,7 @@ Current version: **UNOFFICIAL-v3** (2026-12-25), tested on one SM-M127F. Downloa
 
 You need an unlocked bootloader. In a TWRP that is already installed: Install → Install Image → select the `.img` → **Recovery** only → swipe → Reboot → Recovery.
 
-The interface starts in Russian. To change it: Настройки (Settings) → the globe tab → English.
+The interface starts in English since v4. To change it: Settings → the globe tab. In v3 it starts in Russian: Настройки → the globe tab → English.
 
 If your PIN is not accepted, do not press Format Data: it erases all your files.
 
@@ -40,6 +40,7 @@ If your PIN is not accepted, do not press Format Data: it erases all your files.
 - `0005` lets Format Data work when the data could not be decrypted
 - `0006` releases the `vendor` partition before a ZIP is installed (`Device or resource busy`)
 - `0007` fixes lost taps on the on-screen keyboard
+- `0008` stops MTP from creating thousands of threads while a large file is copied to the phone with `adb push` (since v4)
 
 How decryption works: `init.recovery.crypto.rc` starts TEEGRIS, keymaster 4.0 and gatekeeper of the stock firmware. EFS is mounted read-only. `tee_ram_copy.sh` gives the TEE a copy of its folder in RAM, because it needs to write its counter of PIN attempts.
 
@@ -56,7 +57,7 @@ $D/tools/get-prebuilts.py TWRP-12.1-M12-SM-M127F-UNOFFICIAL-v3.img vendor.img
 
 git -C build/soong apply $D/patches/0001-*.patch      # optional, for a PC with 16 GB RAM
 git -C system/vold apply $D/patches/0002-*.patch
-for p in $D/patches/000[3-7]-*.patch; do git -C bootable/recovery apply $p; done
+for p in $D/patches/000[3-8]-*.patch; do git -C bootable/recovery apply $p; done
 
 $D/tools/build.sh $PWD
 ```
