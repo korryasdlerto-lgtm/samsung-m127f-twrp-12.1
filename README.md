@@ -15,7 +15,8 @@ Current version: **UNOFFICIAL-v3** (2026-12-25), tested on one SM-M127F. Downloa
 | ZIP installation, including ROMs that resize dynamic partitions | yes |
 | Format Data (f2fs) | yes |
 | microSD card, ADB, copying files from the phone over USB (MTP) | yes |
-| fastbootd | connects and answers; flashing through it is not tested |
+| Mounting `/data` (read and write), `system`, `vendor`, `product`, `odm` (read-only) | yes |
+| Fastboot (fastbootd), including flashing | yes |
 | Backup and restore | Boot tested; Data not tested |
 
 **Not tested:** decryption with a password or a pattern, copying files to the phone over MTP, USB OTG, installation with Odin, other models (SM-M127G, SM-M127N).
