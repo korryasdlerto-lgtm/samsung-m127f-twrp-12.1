@@ -4,7 +4,7 @@
 
 Unofficial TWRP 3.7.1 (branch `twrp-12.1`) for the Galaxy M12, codename `m12`, Exynos 850. It opens the encrypted `/data` partition with your PIN.
 
-Current version: **UNOFFICIAL-v3** (2026-12-25), tested on one SM-M127F. Download: [Releases](https://github.com/korryasdlerto-lgtm/samsung-m127f-twrp-12.1/releases).
+Current version: **UNOFFICIAL-v3** (2026-12-25), tested on one SM-M127F. Download: [Releases](https://github.com/korryasdlerto-lgtm/samsung-m127f-twrp-12.1/releases). Discussion: [XDA thread](https://xdaforums.com/t/recovery-unofficial-twrp-3-7-1-for-galaxy-m12-sm-m127f-with-decryption.4815128/).
 
 ## Status
 

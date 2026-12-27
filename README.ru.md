@@ -4,7 +4,7 @@
 
 Неофициальный TWRP 3.7.1 (ветка `twrp-12.1`) для Galaxy M12, кодовое имя `m12`, Exynos 850. Открывает зашифрованный раздел `/data` по вашему PIN.
 
-Текущая версия: **UNOFFICIAL-v3** (25.12.2026), проверена на одном SM-M127F. Скачать: [Releases](https://github.com/korryasdlerto-lgtm/samsung-m127f-twrp-12.1/releases).
+Текущая версия: **UNOFFICIAL-v3** (25.12.2026), проверена на одном SM-M127F. Скачать: [Releases](https://github.com/korryasdlerto-lgtm/samsung-m127f-twrp-12.1/releases). Обсуждение: [тема на XDA](https://xdaforums.com/t/recovery-unofficial-twrp-3-7-1-for-galaxy-m12-sm-m127f-with-decryption.4815128/).
 
 ## Состояние
 
